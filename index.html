@@ -79,6 +79,7 @@ input[type=text]:focus{outline:none;border-bottom-color:var(--ink)}
 .block{display:grid;gap:14px}
 .sec{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--ink)}
 #ordNo{color:var(--accent)}
+.back-note{font-size:15px;color:var(--accent);border-left:2px solid var(--accent);padding-left:12px}
 .sec label{margin:0;font-size:14px}
 .methods.locked .venmo{opacity:.3;pointer-events:none}
 .pay{max-width:620px;margin:0 auto;display:none;gap:36px}
@@ -151,7 +152,7 @@ input[type=text]:focus{outline:none;border-bottom-color:var(--ink)}
         <div class="method">
           <h3>Venmo</h3>
           <div class="kv"><span>To</span><code id="vHandle"></code></div>
-          <a class="btn venmo" id="vLink" href="#" target="_blank" rel="noopener">Pay with Venmo</a>
+          <a class="btn venmo" id="vLink" href="#" rel="noopener">Pay with Venmo</a>
           <p class="hint">Opens Venmo with the amount and your order number filled in.</p>
         </div>
         <div class="method">
@@ -167,6 +168,7 @@ input[type=text]:focus{outline:none;border-bottom-color:var(--ink)}
     <div class="block">
       <button class="primary" id="paid" disabled>I've paid</button>
       <p class="hint" id="why"></p>
+      <p class="back-note" id="welcomeBack" hidden>Welcome back! If your payment went through, tap “I've paid” to finish your order.</p>
     </div>
   </section>
 
@@ -224,7 +226,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
 const qty = Object.fromEntries(MENU.map(m => [m.id, 0]));
-let order = null;
+let order = null, method = "", view = "order";
+const KEY = "matcha-state";
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({qty, name: $("name").value, view, no: order?.no || null, sent: !!order?.sent, method, t: Date.now()})); } catch (e) {}
+}
 
 // ---- flowers (viewBox 0 0 100 100) ----
 const ring = (n, f) => Array.from({length:n}, (_, i) => f(i * 360 / n, i)).join("");
@@ -303,7 +309,7 @@ function render() {
   $("sumCount").textContent = `${count} item${count === 1 ? "" : "s"}`;
   $("sumLines").innerHTML = count ? linesHtml(picked()) : `<li class="empty">Nothing yet. Tap + on anything above to add it.</li>`;
   $("sumTotal").textContent = money(total);
-  try { localStorage.setItem("matcha-draft", JSON.stringify({qty, name: $("name").value})); } catch (e) {}
+  save();
 }
 
 function renderPay() {
@@ -330,7 +336,8 @@ $("menu").addEventListener("click", e => {
 });
 $("name").addEventListener("input", () => { renderPay(); render(); });
 
-function show(view) {
+function show(v) {
+  view = v; save();
   $("orderView").style.display = view === "order" ? "" : "none";
   $("hero").style.display = view === "order" ? "" : "none";
   document.querySelector("header").style.display = view === "order" ? "" : "none";
@@ -358,9 +365,17 @@ $("payView").addEventListener("click", async e => {
 $("back").addEventListener("click", () => show("order"));
 
 // remember which way they paid, for the sheet
-let method = "";
-$("vLink").addEventListener("click", () => { method = "venmo"; });
-$("methods").addEventListener("click", e => { if (e.target.closest("button[data-copy]")) method = method || "zelle"; });
+let leftToPay = false;
+$("vLink").addEventListener("click", () => { method = "venmo"; leftToPay = true; save(); });
+$("methods").addEventListener("click", e => { if (e.target.closest("button[data-copy]")) { method = method || "zelle"; leftToPay = true; save(); } });
+// when they come back from Venmo or their bank app, point them at "I've paid"
+function welcomeBack() {
+  if (view !== "pay" || !leftToPay) return;
+  $("welcomeBack").hidden = false;
+  $("paid").scrollIntoView({block: "center"});
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") welcomeBack(); });
+window.addEventListener("pageshow", welcomeBack);
 
 function sendToSheet(o) {
   const body = new URLSearchParams({
@@ -372,27 +387,45 @@ function sendToSheet(o) {
   });
   try { fetch(FORM.url, {method: "POST", mode: "no-cors", keepalive: true, body}).catch(() => {}); } catch (e) {}
 }
-$("paid").addEventListener("click", () => {
-  if (!order.sent) { sendToSheet(order); order.sent = true; }
+function fillDone() {
   $("doneHello").textContent = `Thank you, ${order.name}!`;
   $("doneName").textContent = order.name;
   $("doneNo").textContent = "#" + order.no;
   $("doneLines").innerHTML = linesHtml(order.items) + `<li><span>Total paid</span><span>${money(order.total)}</span></li>`;
   $("doneArt").innerHTML = FLOWERS.matcha();
+}
+$("paid").addEventListener("click", () => {
+  if (!order.sent) { sendToSheet(order); order.sent = true; }
+  fillDone();
   show("done");
 });
 $("again").addEventListener("click", () => {
-  MENU.forEach(m => qty[m.id] = 0); $("name").value = ""; order = null; method = ""; render(); show("order");
+  MENU.forEach(m => qty[m.id] = 0); $("name").value = ""; order = null; method = ""; leftToPay = false; $("welcomeBack").hidden = true; render(); show("order");
 });
 
 let tt;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1600); }
 
+// restore where they were (Safari can reload the tab while they're in Venmo)
+let restoreTo = "order";
 try {
-  const d = JSON.parse(localStorage.getItem("matcha-draft") || "null");
-  if (d) { MENU.forEach(m => qty[m.id] = d.qty?.[m.id] || 0); $("name").value = d.name || ""; }
+  const d = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (d && Date.now() - (d.t || 0) < 12 * 3600 * 1000) {
+    MENU.forEach(m => qty[m.id] = d.qty?.[m.id] || 0);
+    $("name").value = d.name || "";
+    method = d.method || "";
+    if (d.no) order = {no: d.no};
+    const any = MENU.some(m => qty[m.id] > 0);
+    if (any && (d.view === "pay" || d.view === "done")) {
+      renderPay();
+      order.sent = d.sent;
+      if (d.view === "done") fillDone(); else leftToPay = !!method;
+      restoreTo = d.view;
+    }
+  }
 } catch (e) {}
 render();
+if (restoreTo !== "order") { show(restoreTo); welcomeBack(); }
 }
 </script>
 </body>
