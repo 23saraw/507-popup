@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>507 matcha/onigiri popup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE chic and quiet: a small-batch popup menu, ordered on a phone at the table
+   IDEA a printed café price list: hairline rules, generous white, prices set flush right
+   PICTURE the team's own photo as a full-width band, then the menu list itself
+   COLOUR cream ground in every theme, near-black ink, warm grey rules, one matcha green for notes and counts
+   TYPE Inter regular throughout, lowercase, flavor notes in italic, no bold
+   LAYOUT laptop: menu list left, order column right behind a hairline; phone: stacked, slim sticky total bar */
+:root{color-scheme:light;--bg:#f6f1e7;--ink:#1a1814;--soft:#857e72;--line:#e3dccd;--card:#ece5d6;--accent:#58743a;--onInk:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+body,input,button,input::placeholder{text-transform:lowercase}
+b,strong,h1,h2,h3,label,button,.btn,output,code{font-weight:400}
+h1,h2,h3{font-weight:400;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(20px,6.5vw,40px);line-height:1.1;white-space:nowrap}
+h2{font-size:22px;line-height:1.2}
+h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:calc(clamp(28px,5vw,64px) + env(safe-area-inset-top,0px)) max(5vw,20px,env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) max(5vw,20px,env(safe-area-inset-left,0px))}
+header{margin-bottom:28px}
+header p{margin-top:10px;color:var(--soft);max-width:54ch}
+.hero{margin:0 0 clamp(36px,5vw,56px);overflow:hidden;aspect-ratio:21/8;background:var(--card)}
+.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:42% 58%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(32px,5vw,72px);align-items:start}
+.menu{display:grid}
+.cat{font-size:14px;color:var(--soft);letter-spacing:0;padding-bottom:12px;border-bottom:1px solid var(--ink);margin-top:44px}
+.cat:first-child{margin-top:0}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"pic info step";gap:4px 20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.pic{grid-area:pic;width:64px;height:64px;background:var(--card);display:grid;place-items:center}
+.pic svg{width:46px;height:46px}
+.info{grid-area:info;display:grid;gap:4px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.notes,.desc{font-size:15px;line-height:1.5}
+.notes{font-style:italic;color:var(--accent)}
+.desc{color:var(--soft);max-width:56ch}
+.step{grid-area:step;display:flex;align-items:center;gap:2px}
+.step output{width:2.2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--soft)}
+.item.on .step output{color:var(--accent)}
+button,.btn{touch-action:manipulation;-webkit-appearance:none;appearance:none;font:400 15px/1 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;border-radius:2px;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:44px;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:border-color .15s,background .15s,opacity .15s}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.3;cursor:not-allowed}
+button:disabled:hover{border-color:var(--line)}
+.round{width:40px;min-height:40px;height:40px;padding:0;font-size:18px;border-radius:50%}
+.primary,.venmo{background:var(--ink);border-color:var(--ink);color:var(--onInk);width:100%}
+.primary:hover,.venmo:hover{opacity:.85}
+.ticket{position:sticky;top:28px;display:grid;gap:20px}
+.ticket h2{padding-bottom:12px;border-bottom:1px solid var(--ink);font-size:14px;color:var(--soft);letter-spacing:0}
+label{font-size:14px;color:var(--soft);display:block;margin-bottom:8px}
+input[type=text]{-webkit-appearance:none;appearance:none;width:100%;font:400 16px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;padding:10px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink)}
+input[type=text]:focus{outline:none;border-bottom-color:var(--ink)}
+.lines{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+.lines li{display:flex;justify-content:space-between;gap:12px}
+.lines .q{color:var(--soft);margin-right:8px;font-variant-numeric:tabular-nums}
+.lines span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--soft)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:16px;font-size:20px;letter-spacing:-.01em}
+.total span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--soft)}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;padding:12px max(20px,env(safe-area-inset-right,0px),calc(50% - 440px + max(5vw,20px))) calc(12px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px),calc(50% - 440px + max(5vw,20px)));background:var(--bg);border-top:1px solid var(--line);align-items:center;justify-content:space-between;gap:12px;z-index:5}
+.bar b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar .btn{background:var(--ink);border-color:var(--ink);color:var(--onInk);padding:0 28px}
+.bar .btn:disabled{background:transparent;color:var(--ink);border-color:var(--line)}
+.summary{margin-top:56px}
+.bar.away{transform:translateY(110%)}
+.bar{transition:transform .25s}
+.link{border:0;padding:0;min-height:32px;color:var(--soft);justify-self:start}
+.link:hover{color:var(--ink)}
+.pagetitle{font-size:clamp(28px,6vw,36px);letter-spacing:-.02em;margin-top:-8px}
+.block{display:grid;gap:14px}
+.sec{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);padding-bottom:12px;border-bottom:1px solid var(--ink)}
+#ordNo{color:var(--accent)}
+.sec label{margin:0;font-size:14px}
+.methods.locked .venmo{opacity:.3;pointer-events:none}
+.pay{max-width:620px;margin:0 auto;display:none;gap:36px}
+.pay.show{display:grid}
+.card{display:grid;gap:16px}
+.ordno{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.ordno b{font-size:clamp(32px,8vw,44px);line-height:1;letter-spacing:-.03em;color:var(--accent)}
+.methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.method{border:1px solid var(--line);padding:20px;display:grid;gap:12px;align-content:start}
+.method h3{font-size:16px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.kv>span{color:var(--soft)}
+.kv code{font:400 15px Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;margin-left:auto;text-align:right}
+.copy{min-height:32px;padding:0 10px;font-size:13px;color:var(--soft)}
+.done{text-align:center;justify-items:center;gap:18px}
+.done svg{width:96px}
+.done .ordno{border:0;padding:0;justify-content:center}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--onInk);padding:10px 16px;border-radius:2px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.bar.hide{display:none!important}
+@media(max-width:560px){.hero{aspect-ratio:4/3;margin-left:calc(-1*max(5vw,20px));margin-right:calc(-1*max(5vw,20px))}
+.methods{grid-template-columns:minmax(0,1fr)}
+.item{grid-template-columns:56px minmax(0,1fr);grid-template-areas:"pic info" ". step";gap:12px 16px;align-items:start}
+.pic{width:56px;height:56px}.pic svg{width:40px;height:40px}
+.step{justify-self:start;margin-left:-8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>507 Matcha/Onigiri Popup</h1>
+      <p>Welcome!</p>
+    </div>
+  </header>
+
+  <figure class="hero" id="hero"><img src="img/hero.jpg" alt="Whisking matcha at the 507 popup, with flowers and our printed menu on the table" width="1600" height="1200"></figure>
+
+  <main id="orderView">
+    <section class="menu" id="menu" aria-label="Menu"></section>
+    <section class="summary block" id="summary" aria-label="Your order">
+      <div class="sec"><span>Your order</span><span id="sumCount">0 items</span></div>
+      <ul class="lines" id="sumLines"></ul>
+      <div class="total"><span>Total</span><span id="sumTotal">$0</span></div>
+      <button class="primary" id="checkout2" disabled>Proceed to checkout</button>
+    </section>
+  </main>
+
+  <section class="pay" id="payView" aria-live="polite">
+    <button class="link" id="back">← back to menu</button>
+    <h2 class="pagetitle">Checkout</h2>
+
+    <div class="block">
+      <div class="sec"><span>Review</span><span>order <span id="ordNo">#000</span></span></div>
+      <ul class="lines" id="payLines"></ul>
+      <div class="total"><span>Total</span><span id="payTotal">$0</span></div>
+    </div>
+
+    <div class="block">
+      <div class="sec"><label for="name">Name for the order</label></div>
+      <input type="text" id="name" autocomplete="given-name" placeholder="e.g. Jamie" maxlength="40">
+    </div>
+
+    <div class="block">
+      <div class="sec"><span>Payment</span></div>
+      <div class="methods" id="methods">
+        <div class="method">
+          <h3>Venmo</h3>
+          <div class="kv"><span>To</span><code id="vHandle"></code></div>
+          <a class="btn venmo" id="vLink" href="#" target="_blank" rel="noopener">Pay with Venmo</a>
+          <p class="hint">Opens Venmo with the amount and your order number filled in.</p>
+        </div>
+        <div class="method">
+          <h3>Zelle</h3>
+          <div class="kv"><span>To</span><code id="zTo"></code><button class="copy" data-copy="zTo">Copy</button></div>
+          <div class="kv"><span>Amount</span><code id="zAmt"></code><button class="copy" data-copy="zAmt">Copy</button></div>
+          <div class="kv"><span>Memo</span><code id="zMemo"></code><button class="copy" data-copy="zMemo">Copy</button></div>
+          <p class="hint">Send from your bank app's Zelle tab and paste the memo.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <button class="primary" id="paid" disabled>I've paid</button>
+      <p class="hint" id="why"></p>
+    </div>
+  </section>
+
+  <section class="pay" id="doneView">
+    <div class="card done">
+      <svg viewBox="0 0 100 100" id="doneArt" aria-hidden="true"></svg>
+      <h2 id="doneHello">Thank you!</h2>
+      <p>Show this screen at the table and we'll call <b id="doneName"></b> when your order is ready.</p>
+      <div class="ordno"><b id="doneNo">#000</b></div>
+      <ul class="lines" id="doneLines" style="width:100%;max-width:340px;text-align:left"></ul>
+      <button id="again">Start a new order</button>
+    </div>
+  </section>
+</div>
+
+<div class="bar" id="bar"><b id="barTotal">$0 · 0 items</b><button class="btn" id="checkout" disabled>Checkout</button></div>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+{
+// ===== Fill these in =====
+const CONFIG = {
+  venmo: "Sara-Wan-1",
+  zelle: "408-313-9326",
+};
+// Orders are sent to this Google Form, which is linked to the "matcha popup 12/5" sheet
+const FORM = {
+  url: "https://docs.google.com/forms/d/e/1FAIpQLSe6p2HSCvmGguM2hARkkVvV_QWNRXPIatJkEqHjrX781OtdzQ/formResponse",
+  order: "entry.744779406", name: "entry.925745194", items: "entry.1872881334", total: "entry.2044628426", payment: "entry.543942390",
+};
+const CATS = [["matcha","Matcha"],["hojicha","Hojicha"],["onigiri","Onigiri"],["cookie","Cookies"]];
+const MENU = [
+  {cat:"matcha", id:"matcha", name:"House matcha", sub:"Paired with hydrangea", price:6, tint:"#c9d6f0", notes:["grassy","umami","clean"],
+   desc:"Our classic: ceremonial matcha and milk. Cool and steady, like a hydrangea in shade."},
+  {cat:"matcha", id:"strawberry", name:"Strawberry snow cap matcha", sub:"Paired with pink tulip", price:6, tint:"#f6c9d3", notes:["jammy","creamy","bright"],
+   desc:"Strawberry under matcha, topped with a soft cream cap. Sweet and blushing, like a pink tulip."},
+  {cat:"matcha", id:"persimmon", name:"Persimmon matcha", sub:"Paired with tiger lily", price:6, tint:"#f7cfa8", notes:["honeyed","warm","mellow"],
+   desc:"Ripe persimmon meets earthy matcha. Bold orange warmth, like a tiger lily."},
+  {cat:"matcha", id:"cookie", name:"Cookie butter matcha", sub:"Paired with sunflower", price:6, tint:"#f5dc9a", notes:["toasty","caramel","cozy"],
+   desc:"Spiced cookie butter swirled into matcha. Golden and comforting, like a sunflower."},
+  {cat:"hojicha", id:"hojicha", name:"Soy hojicha latte", sub:"Paired with baby's breath", price:6, tint:"#e4e0d6", notes:["roasty","nutty","soft"],
+   desc:"Roasted green tea with soy milk. Light and airy with a gentle toastiness, like baby's breath."},
+  {cat:"onigiri", id:"shrimp", name:"Shrimp tempura onigiri", sub:"Rice ball", price:5, tint:"#f3d6bd", notes:["crispy","savory","umami"],
+   desc:"Crunchy shrimp tempura tucked into seasoned rice and wrapped in nori."},
+  {cat:"onigiri", id:"beef", name:"Beef onigiri", sub:"Rice ball", price:5, tint:"#e6d2c6", notes:["sweet soy","savory","hearty"],
+   desc:"Tender soy-glazed beef in seasoned rice, wrapped in nori."},
+  {cat:"cookie", id:"peppermint", name:"Peppermint mocha cookie", sub:"Cookie", price:2, tint:"#f2d0d0", notes:["chocolatey","minty","festive"],
+   desc:"Rich chocolate cookie with a cool peppermint finish."},
+  {cat:"cookie", id:"pistachio", name:"Pistachio cookie", sub:"Cookie", price:2, tint:"#dbe8c6", notes:["nutty","buttery","sweet"],
+   desc:"Buttery cookie loaded with pistachio."},
+];
+// =========================
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+const qty = Object.fromEntries(MENU.map(m => [m.id, 0]));
+let order = null;
+
+// ---- flowers (viewBox 0 0 100 100) ----
+const ring = (n, f) => Array.from({length:n}, (_, i) => f(i * 360 / n, i)).join("");
+const FLOWERS = {
+  matcha: () => {
+    let s = 7, r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const spots = [[50,40],[36,46],[64,46],[42,58],[58,58],[50,28],[32,32],[68,32],[50,52],[26,54],[74,54],[50,68]];
+    const cols = ["#7f9ed8","#9a8bd0","#a9bde8","#8a7cc4"];
+    return `<path d="M50 70 Q48 84 50 96" stroke="#5f8434" stroke-width="3" fill="none"/>
+      <path d="M50 86 q-18 -4 -22 -16 q16 2 22 16z" fill="#6f9a3e"/>` +
+      spots.map(([x,y]) => { const c = cols[Math.floor(r()*4)], a = r()*90;
+        return `<g transform="translate(${x} ${y}) rotate(${a})">${ring(4, d => `<ellipse rx="4" ry="7" cy="-6" transform="rotate(${d})" fill="${c}"/>`)}<circle r="2" fill="#f5f6ee"/></g>`; }).join("");
+  },
+  strawberry: () => `<path d="M50 60 Q52 80 50 96" stroke="#5f8434" stroke-width="3.5" fill="none"/>
+    <path d="M51 92 Q72 80 70 52 Q60 70 51 78z" fill="#6f9a3e"/>
+    <path d="M30 34 Q28 62 50 64 Q72 62 70 34 Q60 44 50 30 Q40 44 30 34z" fill="#e47d95"/>
+    <path d="M38 28 Q34 56 50 64 Q44 46 50 30 Q44 24 38 28z" fill="#f2a3b5"/>
+    <path d="M62 28 Q66 56 50 64 Q56 46 50 30 Q56 24 62 28z" fill="#d4627d"/>`,
+  persimmon: () => `<path d="M50 56 Q46 78 50 96" stroke="#5f8434" stroke-width="3" fill="none"/>` +
+    ring(6, d => `<g transform="rotate(${d} 50 48)"><path d="M50 48 Q40 30 46 12 Q50 22 54 12 Q60 30 50 48z" fill="${d % 120 ? "#ee7a34" : "#f39a4f"}"/>
+      <circle cx="48" cy="30" r="1.6" fill="#6b2d14"/><circle cx="52" cy="24" r="1.4" fill="#6b2d14"/><circle cx="50" cy="36" r="1.3" fill="#6b2d14"/></g>`) +
+    ring(6, d => `<g transform="rotate(${d+30} 50 48)"><path d="M50 48 L50 30" stroke="#8a4a20" stroke-width="1.2"/><ellipse cx="50" cy="29" rx="1.6" ry="2.6" fill="#7a3416"/></g>`),
+  cookie: () => `<path d="M50 64 Q52 82 50 96" stroke="#5f8434" stroke-width="3.5" fill="none"/>` +
+    ring(18, d => `<ellipse cx="50" cy="20" rx="6" ry="15" transform="rotate(${d} 50 42)" fill="${(d/20)%2 ? "#f0b43c" : "#f7c95a"}"/>`) +
+    `<circle cx="50" cy="42" r="15" fill="#6b4529"/>` +
+    ring(12, (d,i) => `<circle cx="${50 + Math.cos(d*Math.PI/180)*(i%2?9:5)}" cy="${42 + Math.sin(d*Math.PI/180)*(i%2?9:5)}" r="1.5" fill="#3e2716"/>`),
+  hojicha: () => {
+    const stems = [[50,96,50,40],[50,80,30,34],[50,78,72,30],[50,64,38,22],[50,62,62,18],[30,54,20,40],[72,52,82,42]];
+    const tips = [[50,40],[30,34],[72,30],[38,22],[62,18],[20,40],[82,42],[44,30],[56,26],[26,46],[78,36],[50,22],[34,28],[66,24]];
+    return stems.map(([a,b,c,d]) => `<path d="M${a} ${b} Q${(a+c)/2+3} ${(b+d)/2} ${c} ${d}" stroke="#7d9a62" stroke-width="1.6" fill="none"/>`).join("") +
+      tips.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#ffffff" stroke="#c3bfb2" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="1" fill="#e2dccb"/>`).join("");
+  },
+};
+
+const onigiri = filling => `<ellipse cx="50" cy="90" rx="34" ry="4" fill="rgba(0,0,0,.08)"/>
+  <path d="M50 12 Q56 12 60 19 L86 70 Q90 84 76 86 L24 86 Q10 84 14 70 L40 19 Q44 12 50 12z" fill="#ffffff" stroke="#e6e2d6" stroke-width="1.5"/>
+  ${filling}
+  <path d="M33 60 L67 60 L67 87 L33 87z" fill="#1f2a22"/><path d="M33 60 L67 60 L67 64 L33 64z" fill="#2f3d33"/>`;
+const cookie = (base, edge, bits) => `<ellipse cx="50" cy="84" rx="34" ry="5" fill="rgba(0,0,0,.08)"/>
+  <circle cx="50" cy="52" r="34" fill="${edge}"/><circle cx="48" cy="50" r="31" fill="${base}"/>${bits}`;
+Object.assign(FLOWERS, {
+  shrimp: () => onigiri(`<path d="M44 46 Q50 30 60 34 Q54 40 56 50z" fill="#f08a4b"/><path d="M58 33 l6 -8 l2 6z" fill="#e0603a"/><path d="M42 48 Q50 40 58 48 Q50 54 42 48z" fill="#e8b46a"/>`),
+  beef: () => onigiri(`<path d="M41 46 Q50 36 60 46 Q50 54 41 46z" fill="#7a4126"/><path d="M45 44 Q50 40 55 44" stroke="#a9653d" stroke-width="2" fill="none"/>`),
+  peppermint: () => cookie("#5a3524", "#432616", [[38,40,"#ffffff"],[60,44,"#d8343f"],[46,62,"#d8343f"],[64,62,"#ffffff"],[52,32,"#ffffff"],[32,56,"#d8343f"]].map(([x,y,c]) => `<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" transform="rotate(${x*7} ${x} ${y})" fill="${c}"/>`).join("")),
+  pistachio: () => cookie("#e9d8a6", "#d2bd85", [[38,42],[58,38],[48,60],[66,58],[34,58],[54,48]].map(([x,y]) => `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="3" transform="rotate(${x*5} ${x} ${y})" fill="#8fb04f"/>`).join("")),
+});
+
+// ---- menu ----
+const card = m => `
+  <article class="item" id="item-${m.id}">
+    <div class="pic"><svg viewBox="0 0 100 100" aria-hidden="true">${FLOWERS[m.id]()}</svg></div>
+    <div class="info">
+      <div class="top"><h3>${esc(m.name)}</h3><span class="price">${money(m.price)}</span></div>
+      <p class="notes">${esc(m.notes.join(", "))}</p>
+      <p class="desc">${esc(m.desc)}</p>
+    </div>
+    <div class="step">
+      <button class="round" data-id="${m.id}" data-d="-1" aria-label="Remove one ${esc(m.name)}">−</button>
+      <output id="q-${m.id}">0</output>
+      <button class="round" data-id="${m.id}" data-d="1" aria-label="Add one ${esc(m.name)}">+</button>
+    </div>
+  </article>`;
+$("menu").innerHTML = CATS.map(([c, label]) => `<h2 class="cat">${label}</h2>` + MENU.filter(m => m.cat === c).map(card).join("")).join("");
+
+const picked = () => MENU.filter(m => qty[m.id] > 0).map(m => ({name:m.name, q:qty[m.id], sub:m.price*qty[m.id]}));
+const linesHtml = items => items.map(i => `<li><span><span class="q">${i.q}×</span>${esc(i.name)}</span><span>${money(i.sub)}</span></li>`).join("");
+
+const totals = () => { const items = picked(); return {items, total: items.reduce((a,i) => a + i.sub, 0), count: items.reduce((a,i) => a + i.q, 0)}; };
+
+function render() {
+  const {total, count} = totals();
+  MENU.forEach(m => { $("q-"+m.id).textContent = qty[m.id]; $("item-"+m.id).classList.toggle("on", qty[m.id] > 0); });
+  $("barTotal").textContent = `${money(total)} · ${count} item${count === 1 ? "" : "s"}`;
+  $("checkout").disabled = !count;
+  $("checkout2").disabled = !count;
+  $("sumCount").textContent = `${count} item${count === 1 ? "" : "s"}`;
+  $("sumLines").innerHTML = count ? linesHtml(picked()) : `<li class="empty">Nothing yet. Tap + on anything above to add it.</li>`;
+  $("sumTotal").textContent = money(total);
+  try { localStorage.setItem("matcha-draft", JSON.stringify({qty, name: $("name").value})); } catch (e) {}
+}
+
+function renderPay() {
+  const {items, total} = totals(), name = $("name").value.trim();
+  order = {no: order?.no || String(100 + Math.floor(Math.random() * 900)), name, items, total};
+  const tag = `507 popup #${order.no}` + (name ? ` ${name}` : "");
+  $("ordNo").textContent = "#" + order.no;
+  $("payLines").innerHTML = linesHtml(items);
+  $("payTotal").textContent = money(total);
+  $("vHandle").textContent = "@" + CONFIG.venmo;
+  $("vLink").href = `https://venmo.com/?txn=pay&audience=private&recipients=${encodeURIComponent(CONFIG.venmo)}&amount=${total.toFixed(2)}&note=${encodeURIComponent(`507\u00a0popupppp\u00a0#${order.no}`)}`; // non-breaking spaces: Venmo turns plain spaces into "+"
+  $("zTo").textContent = CONFIG.zelle;
+  $("zAmt").textContent = total.toFixed(2);
+  $("zMemo").textContent = tag;
+  $("methods").classList.toggle("locked", !name);
+  $("paid").disabled = !name;
+  $("why").textContent = name ? "Tap once you've sent the payment." : "Add your name first so we know whose order is whose.";
+}
+
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  qty[b.dataset.id] = Math.max(0, Math.min(20, qty[b.dataset.id] + Number(b.dataset.d)));
+  render();
+});
+$("name").addEventListener("input", () => { renderPay(); render(); });
+
+function show(view) {
+  $("orderView").style.display = view === "order" ? "" : "none";
+  $("hero").style.display = view === "order" ? "" : "none";
+  document.querySelector("header").style.display = view === "order" ? "" : "none";
+  $("payView").classList.toggle("show", view === "pay");
+  $("doneView").classList.toggle("show", view === "done");
+  $("bar").style.display = view === "order" ? "" : "none";
+  window.scrollTo(0, 0);
+}
+
+const goPay = () => { renderPay(); show("pay"); };
+$("checkout").addEventListener("click", goPay);
+$("checkout2").addEventListener("click", goPay);
+// hide the bottom bar while the full order summary is on screen
+if ("IntersectionObserver" in window) {
+  const sumObs = new IntersectionObserver(([en]) => $("bar").classList.toggle("away", en.isIntersecting), {threshold: 0.15});
+  sumObs.observe($("summary"));
+}
+
+$("payView").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); toast("Copied"); }
+  catch (err) { const r = document.createRange(); r.selectNodeContents($(b.dataset.copy)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Selected: tap Copy in the menu"); }
+});
+
+$("back").addEventListener("click", () => show("order"));
+
+// remember which way they paid, for the sheet
+let method = "";
+$("vLink").addEventListener("click", () => { method = "venmo"; });
+$("methods").addEventListener("click", e => { if (e.target.closest("button[data-copy]")) method = method || "zelle"; });
+
+function sendToSheet(o) {
+  const body = new URLSearchParams({
+    [FORM.order]: "#" + o.no,
+    [FORM.name]: o.name,
+    [FORM.items]: o.items.map(i => `${i.q} ${i.name}`).join(", "),
+    [FORM.total]: money(o.total),
+    [FORM.payment]: method || "not sure",
+  });
+  try { fetch(FORM.url, {method: "POST", mode: "no-cors", keepalive: true, body}).catch(() => {}); } catch (e) {}
+}
+$("paid").addEventListener("click", () => {
+  if (!order.sent) { sendToSheet(order); order.sent = true; }
+  $("doneHello").textContent = `Thank you, ${order.name}!`;
+  $("doneName").textContent = order.name;
+  $("doneNo").textContent = "#" + order.no;
+  $("doneLines").innerHTML = linesHtml(order.items) + `<li><span>Total paid</span><span>${money(order.total)}</span></li>`;
+  $("doneArt").innerHTML = FLOWERS.matcha();
+  show("done");
+});
+$("again").addEventListener("click", () => {
+  MENU.forEach(m => qty[m.id] = 0); $("name").value = ""; order = null; method = ""; render(); show("order");
+});
+
+let tt;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1600); }
+
+try {
+  const d = JSON.parse(localStorage.getItem("matcha-draft") || "null");
+  if (d) { MENU.forEach(m => qty[m.id] = d.qty?.[m.id] || 0); $("name").value = d.name || ""; }
+} catch (e) {}
+render();
+}
+</script>
+</body>
+</html>
